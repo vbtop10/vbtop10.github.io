@@ -101,9 +101,9 @@ def periodo(aps, ate, cfg):
             semanas_ok[sem] = {k: s for k, s in soma.items() if all((s[c] or 0) >= v for c, v in minimo.items())}
             for k in semanas_ok[sem]:
                 cumpridas[k] += 1
-        # temporada: cumprir o mínimo semanal em pelo menos metade das semanas em que o time jogou
+        # temporada: cumprir o mínimo em pelo menos 4 semanas e em metade das semanas em que o time jogou
         blocos = {k: somar(l) for k, l in por_j.items()
-                  if cumpridas[k] and 2 * cumpridas[k] >= len(sem_time[liga, l[-1]["time"]])}
+                  if cumpridas[k] >= cfg.get("minimo_de_semanas", 1) and 2 * cumpridas[k] >= len(sem_time[liga, l[-1]["time"]])}
         for destino, bl, rot in [(temporada, blocos, "temporada"),
                                  *((semana[sem], b, sem) for sem, b in semanas_ok.items())]:
             notas, regua, vals = notas_do_grupo(bl, pesos)

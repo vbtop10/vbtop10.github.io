@@ -40,7 +40,7 @@ def ler_jogo(html):
             jogadoras.append(do_bloco16(
                 cel[7:], [int(x) if x.isdigit() else 0 for x in z], sets=sum(1 for x in z if x),
                 id=cod.group(1), nome=nome_jogadora(cel[1], cod.group(1)), libero="(L)" in cel[1]))
-        times.append({"time": nome_time(limpo(linhas[0].find("td").get_text(" "))), "jogadoras": jogadoras})
+        times.append({"time": nome_time(limpo(linhas[0].find(["th", "td"]).get_text(" "))), "jogadoras": jogadoras})
     if not m or len(times) != 2 or not any(j["at_tot"] for t in times for j in t["jogadoras"]):
         return None
     return {"data": datetime.strptime(m.group(1), "%d/%m/%Y").date().isoformat(), "times": times}

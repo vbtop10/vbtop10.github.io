@@ -48,6 +48,13 @@ class Leitores(unittest.TestCase):
         self.assertEqual(V(m, "sq_tot", "sq_err", "sq_pts", "sets"), (12, 2, 0, 5))
         self.assertTrue(self.achar(b, "Aylin Sarioglu Acar")["libero"])
 
+    def test_brasil_impresso(self):
+        a, b = brasil.ler_pdf((Path(__file__).parent / "brasil_impresso.pdf").read_bytes())
+        self.assertEqual([sum(j[c] for j in b) for c in ("sq_tot", "rc_tot", "rc_err", "at_tot", "at_pts", "bk")], [67, 68, 5, 104, 40, 6])
+        w = next(j for j in a if j["numero"] == 2)
+        self.assertEqual(V(w, *AT), (26, 1, 1, 15, 1)); self.assertEqual(V(w, *RC), (19, 0, 6, 4)); self.assertEqual(w["zonas"][:3], [2, 3, 2])
+        self.assertEqual([j["numero"] for j in a + b if j["libero"]], [22, 15])
+
     def test_italia(self):
         j = italia.ler_jogo(amostras.italia())
         self.assertEqual(j["data"], "2026-11-08"); self.assertEqual([t["time"] for t in j["times"]], ["Cuneo", "Novara"])

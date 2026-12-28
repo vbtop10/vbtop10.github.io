@@ -63,7 +63,7 @@ def ler_elenco(html):
     achados = {}
     for m in re.finditer(r'"slug":"([\w-]+)","firstName":"[^"]*","fullName":"([^"]*)"[^{}]*?"position":"([^"]*)"',
                          texto_embutido(html)):
-        achados[m[1]] = (m[2], POS.get(m[3]))
+        achados[m[1]] = (" ".join(m[2].split()), POS.get(m[3]))
     return achados
 
 

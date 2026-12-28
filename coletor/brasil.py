@@ -2,6 +2,7 @@
 import io, logging, re
 import pdfplumber
 from bs4 import BeautifulSoup
+from . import brasil_impresso
 from .comum import baixar, tentar, limpo, titulo, do_bloco16, hoje, CONFIG
 
 logging.getLogger("pdfminer").setLevel(logging.ERROR)
@@ -15,6 +16,8 @@ def ler_pdf(conteudo):
     grupos = [[]]
     with pdfplumber.open(io.BytesIO(conteudo)) as pdf:
         pag = pdf.pages[0]
+        if not pag.chars:                       # relatório impresso: as letras viraram desenhos
+            return brasil_impresso.ler(pag)
         caixas = [r for r in pag.rects if 9 < r["width"] < 10.5 and 160 < r["x0"] < 225]
         linhas = {}
         for w in pag.extract_words():
@@ -58,7 +61,9 @@ def coletar(feitos):
         if jid in feitos or data >= hoje() or len(siglas) != 2:
             continue
         g = tentar(url, lambda: ler_pdf(baixar(url, binario=True)))
-        if g:
+        if not g:
+            print(f"  relatório não lido: {url}", flush=True)
+        else:
             yield {"id": jid, "data": data, "url": url,
                    "times": [{"time": TIMES.get(s, s), "jogadoras": js} for s, js in zip(siglas, g)]}
 

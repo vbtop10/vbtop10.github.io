@@ -14,11 +14,6 @@
       "primeiro_jogo": 747982,
       "total_jogos": 182
     },
-    "TR": {
-      "nome": "Sultanlar Ligi",
-      "pais": "Turquia",
-      "fonte": "https://sultanlar.volleystation.com/en/"
-    },
     "RU": {
       "nome": "Superliga russa",
       "pais": "Rússia",
@@ -60,6 +55,7 @@
       ]
     }
   ],
+  "minimo_de_semanas": 4,
   "minimo_semanal": {
     "P": {"at_tot": 15, "rc_tot": 10},
     "O": {"at_tot": 15},

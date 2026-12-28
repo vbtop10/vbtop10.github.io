@@ -21,7 +21,7 @@ def italia():
     for c in L("italia.txt"):
         if c[0].startswith("#"):
             corpo += tab + ("</table>" if tab else "")
-            tab = f"<table class='Tabellino4'><tr><td> {c[0][2:]} </td></tr><tr><td>c</td></tr>"
+            tab = f"<table class='Tabellino4'><tr><th colspan='2'> {c[0][2:]} </th><th colspan='5'>SET</th></tr><tr><td colspan='2'>c</td><th>1</th></tr>"
         else:
             tab += f"<tr><td>{c[1]}</td><td onclick=\"x('S.asp?Atleta={c[0]}&amp;Anno=1')\">{c[2]}</td>{TD(c[3:])}</tr>"
     return corpo + tab + "</table>"

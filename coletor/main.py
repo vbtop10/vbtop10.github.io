@@ -68,7 +68,8 @@ def preparar():
                     ident = j["id"] or (f"{chave(t['time'])}-{j['numero']}" if j.get("numero") is not None
                                         else f"{chave(t['time'])}-{chave(j['nome'])}")
                     j["chave"] = f"{liga}:{ident}"
-                    contagem_nomes[j["chave"]][j["nome"]] += 1
+                    if j["nome"]:           # relatórios impressos só trazem o número da camisa
+                        contagem_nomes[j["chave"]][j["nome"]] += 1
         deduzidas = deduzir(jogos)
         carga = Counter()
         for jogo in jogos:
@@ -78,7 +79,8 @@ def preparar():
                 ti_tot = sum(j["at_tot"] for j in js)
                 ti_sal = sum(j["at_pts"] - j["at_err"] - j["at_blo"] for j in js)
                 def posicao(j):
-                    nome = contagem_nomes[j["chave"]].most_common(1)[0][0]
+                    comuns = contagem_nomes[j["chave"]].most_common(1)
+                    nome = comuns[0][0] if comuns else f"Camisa {j.get('numero')}"
                     nome = elenco["nomes"].get(j["id"] or "", nome)
                     nome = nomes_man.get((liga, chave(nome)), nome)
                     return nome, (pos_man.get((liga, chave(t["time"]), chave(nome)))
@@ -127,7 +129,7 @@ def main():
             w.writeheader()
             w.writerows({c: str(v).replace(".", ",") if isinstance(v, float) else v for c, v in l.items()} for l in planilha)
     saida["atualizado"] = datetime.now(timezone(timedelta(hours=-3))).isoformat(timespec="minutes")
-    saida["config"] = {k: CONFIG[k] for k in ("nome_site", "temporada", "ligas", "pesos", "minimo_semanal",
+    saida["config"] = {k: CONFIG[k] for k in ("nome_site", "temporada", "ligas", "pesos", "minimo_semanal", "minimo_de_semanas",
                                               "mundial_de_clubes")}
     saida["situacao"] = {}
     for liga in CONFIG["ligas"]:
