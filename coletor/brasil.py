@@ -2,7 +2,7 @@
 import io, logging, re
 import pdfplumber
 from bs4 import BeautifulSoup
-from .comum import baixar, limpo, titulo, do_bloco16, hoje, CONFIG
+from .comum import baixar, tentar, limpo, titulo, do_bloco16, hoje, CONFIG
 
 logging.getLogger("pdfminer").setLevel(logging.ERROR)
 TIMES = {"GMT": "Minas", "DPC": "Praia Clube", "SRJ": "Sesc Flamengo", "OVC": "Osasco", "SVB": "Sesi Bauru",
@@ -57,7 +57,7 @@ def coletar(feitos):
     for jid, data, url, siglas in lista_jogos(baixar(CONFIG["ligas"]["BR"]["fonte"])):
         if jid in feitos or data >= hoje() or len(siglas) != 2:
             continue
-        g = ler_pdf(baixar(url, binario=True))
+        g = tentar(url, lambda: ler_pdf(baixar(url, binario=True)))
         if g:
             yield {"id": jid, "data": data, "url": url,
                    "times": [{"time": TIMES.get(s, s), "jogadoras": js} for s, js in zip(siglas, g)]}

@@ -28,9 +28,11 @@ def _permitido(url):
         rp = RobotFileParser()
         try:
             r = _s.get(f"{p.scheme}://{p.netloc}/robots.txt", timeout=30)
-            rp.parse(r.text.splitlines() if r.ok else [])
-        except requests.RequestException:
-            rp.parse([])
+        except requests.RequestException as e:
+            raise RuntimeError(f"não consegui ler o robots.txt de {p.netloc}: {e}")
+        if r.status_code >= 500:
+            raise RuntimeError(f"robots.txt de {p.netloc} fora do ar ({r.status_code})")
+        rp.parse(r.text.splitlines() if r.ok else [])
         _robots[p.netloc] = rp
     return _robots[p.netloc].can_fetch(AGENTE, url)
 
@@ -57,6 +59,33 @@ def baixar(url, binario=False, codificacao=None):
         r.encoding = codificacao or r.encoding or "utf-8"
         return r.text
     raise RuntimeError(f"falha ao abrir {url}: {erro}")
+
+
+_seguidas = 0
+
+
+def tentar(rotulo, funcao):
+    """Lê uma partida. Se só ela tiver problema, pula e tenta de novo na próxima semana."""
+    global _seguidas
+    try:
+        r = funcao()
+    except Bloqueado:
+        raise
+    except requests.HTTPError as e:
+        if e.response is not None and e.response.status_code == 404:
+            return None                     # página ainda não existe
+        erro = e
+    except Exception as e:
+        erro = e
+    else:
+        _seguidas = 0
+        return r
+    _seguidas += 1
+    print(f"  partida pulada ({rotulo}): {type(erro).__name__}: {str(erro)[:150]}", flush=True)
+    if _seguidas >= 5:                      # não é uma partida, é o site
+        _seguidas = 0
+        raise RuntimeError(f"5 partidas seguidas com erro, a última: {erro}")
+    return None
 
 
 def num(t):

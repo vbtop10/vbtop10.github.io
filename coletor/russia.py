@@ -1,7 +1,7 @@
 """Rússia: volley.ru (nomes convertidos para o alfabeto latino)"""
 import re
 from bs4 import BeautifulSoup
-from .comum import baixar, limpo, do_bloco16, hoje, CONFIG
+from .comum import baixar, tentar, limpo, do_bloco16, hoje, CONFIG
 
 BASE = "https://volley.ru"
 LETRAS = dict(zip("абвгдезийклмнопрстуфыэ", "a b v g d e z i y k l m n o p r s t u f y e".split()))
@@ -76,7 +76,7 @@ def coletar(feitos):
             if jid in feitos:
                 continue
             url = f"{BASE}/games/{jid}"
-            jogo = ler_jogo(baixar(url))
+            jogo = tentar(url, lambda: ler_jogo(baixar(url)))
             if jogo:
                 yield {"id": jid, "data": data, "url": url,
                        "times": [{"time": n, "jogadoras": g} for n, g in zip(jogo["nomes"], jogo["grupos"])]}

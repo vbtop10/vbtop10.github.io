@@ -1,7 +1,7 @@
 """EUA: lovb.com (os números vêm em JSON dentro da página)"""
 import json, re
 from bs4 import BeautifulSoup
-from .comum import baixar, aparicao, hoje, CONFIG
+from .comum import baixar, tentar, aparicao, hoje, CONFIG
 
 BASE = "https://www.lovb.com"
 POS = {"Outside Hitter": "P", "Opposite": "O", "Opposite Hitter": "O", "Middle Blocker": "C", "Libero": "L", "Setter": "V"}
@@ -53,7 +53,7 @@ def coletar(feitos):
         if slug in feitos or data >= hoje():
             continue
         url = f"{BASE}/{c['ano']}/schedule/{slug}"
-        times = ler_jogo(baixar(url))
+        times = tentar(url, lambda: ler_jogo(baixar(url)))
         if times:
             yield {"id": slug, "data": data, "url": url, "times": times}
 

@@ -2,7 +2,7 @@
 import re
 from datetime import datetime
 from bs4 import BeautifulSoup
-from .comum import baixar, limpo, do_bloco16, CONFIG
+from .comum import baixar, tentar, limpo, do_bloco16, CONFIG
 
 URL = "https://ww5.legavolleyfemminile.it/TabellinoGara_i.asp?IdGara={}"
 TIMES = {"Conegliano": "Conegliano", "Scandicci": "Scandicci", "Milano": "Milano", "Chieri": "Chieri", "Novara": "Novara",
@@ -54,7 +54,7 @@ def coletar(feitos):
             vazios = 0
             continue
         url = URL.format(jid)
-        jogo = ler_jogo(baixar(url, codificacao="windows-1252"))
+        jogo = tentar(url, lambda: ler_jogo(baixar(url, codificacao="windows-1252")))
         if not jogo:
             vazios += 1
             if vazios >= 14:      # duas rodadas seguidas sem jogo: chegou ao futuro

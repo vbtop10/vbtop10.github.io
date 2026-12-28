@@ -2,7 +2,7 @@
 import re
 from datetime import datetime
 from bs4 import BeautifulSoup
-from .comum import baixar, num, contagem, limpo, aparicao, titulo, hoje
+from .comum import baixar, tentar, num, contagem, limpo, aparicao, titulo, hoje
 
 BASE = "https://sultanlar.volleystation.com"
 POS = {"outside hitter": "P", "opposite": "O", "middle blocker": "C", "libero": "L", "setter": "V"}
@@ -52,9 +52,11 @@ def coletar(feitos):
         if jid in feitos or data >= hoje() or len(nomes) != 2:
             continue
         url = f"{BASE}/en/matches/{jid}/"
-        times = [{"time": TIMES.get(n, titulo(n)), "jogadoras": ler_tabela(baixar(url + s))}
-                 for n, s in zip(nomes, ("", "?stats_team=away"))]
-        yield {"id": jid, "data": data, "url": url, "times": times}
+        times = tentar(url, lambda: [{"time": TIMES.get(n, titulo(n)), "jogadoras": ler_tabela(baixar(url + s))}
+                                     for n, s in zip(nomes, ("", "?stats_team=away"))])
+        # números ainda não publicados: deixa para a próxima semana
+        if times and all(any(j["at_tot"] for j in t["jogadoras"]) for t in times):
+            yield {"id": jid, "data": data, "url": url, "times": times}
 
 
 def posicoes():
