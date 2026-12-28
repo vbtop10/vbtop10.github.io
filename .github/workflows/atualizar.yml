@@ -20,9 +20,6 @@ jobs:
   atualizar:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    environment:
-      name: github-pages
-      url: ${{ steps.publicar.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -34,6 +31,7 @@ jobs:
         run: python -m unittest testes.test_leitores
       - name: Coletar os jogos e calcular
         if: github.event_name != 'push'
+        timeout-minutes: 70
         run: python -m coletor.main
       - name: Recalcular sem coletar
         if: github.event_name == 'push'
@@ -50,5 +48,16 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: docs
+
+  publicar:
+    needs: atualizar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - name: Esperar o pacote do site aparecer
+        run: sleep 20
       - id: publicar
         uses: actions/deploy-pages@v5
