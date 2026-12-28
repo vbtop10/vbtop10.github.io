@@ -65,7 +65,9 @@ def ler_pdf(conteudo):
 def conferir(js, tot):
     for campo, col in (("sq_tot", 3), ("sq_err", 4), ("sq_pts", 5), ("rc_tot", 6), ("rc_err", 7),
                        ("at_tot", 10), ("at_err", 11), ("at_blo", 12), ("at_pts", 13), ("bk", 15)):
-        if sum(j[campo] for j in js) != num(tot[col]):
+        falta = num(tot[col]) - sum(j[campo] for j in js)
+        # um saque que cai entre duas jogadoras conta só para o time: até 2 recepções podem ficar sem dona
+        if falta and not (campo in ("rc_tot", "rc_err") and 0 < falta <= 2):
             raise ValueError(f"soma de {campo} não bate com o total do time")
 
 
