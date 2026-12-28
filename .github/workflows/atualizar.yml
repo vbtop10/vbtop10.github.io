@@ -1,0 +1,54 @@
+name: Atualizar ranking
+
+on:
+  schedule:
+    - cron: "37 10 * * 1"    # segunda-feira, 7h37 em Brasília
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ranking
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Testar os leitores
+        run: python -m unittest testes.test_leitores
+      - name: Coletar os jogos e calcular
+        if: github.event_name != 'push'
+        run: python -m coletor.main
+      - name: Recalcular sem coletar
+        if: github.event_name == 'push'
+        run: python -m coletor.main --sem-coleta || true
+      - name: Guardar os dados
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "ranking-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados docs
+          git diff --cached --quiet || git commit -m "Atualiza ranking"
+          git pull --rebase && git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: publicar
+        uses: actions/deploy-pages@v4
