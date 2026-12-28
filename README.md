@@ -1,6 +1,6 @@
 # Top 10 Vôlei Feminino
 
-Site de fã com o ranking das dez melhores da temporada e da semana, geral e por posição, em todas as ligas ou em cada uma: Superliga, Serie A1 italiana, liga russa e LOVB. Atualiza sozinho toda segunda-feira de manhã.
+Site de fã com o ranking das dez melhores da temporada e da semana, geral e por posição, em todas as ligas ou em cada uma: Superliga, Serie A1 italiana, liga russa, LOVB e Superliga chinesa. Atualiza sozinho toda segunda-feira de manhã.
 
 ## Colocar no ar (só na primeira vez)
 
@@ -30,7 +30,7 @@ Jogadoras com bastante volume e sem posição aparecem no fim do registro da eta
 
 - **Uma liga falhou:** as outras seguem, os dados antigos ficam e o site avisa no ranking dessa liga.
 - **Erro 403 ou "recusou o acesso":** o site bloqueou o GitHub. Não tente contornar; peça autorização à liga.
-- **Nova temporada:** apague os arquivos `.json` da pasta `dados` e troque em `config.json` a `temporada`, o `primeiro_jogo` (Itália), o `campeonato` (Rússia) e o `calendario` e `ano` (EUA).
+- **Nova temporada:** apague os arquivos `.json` da pasta `dados` e troque em `config.json` a `temporada`, o `primeiro_jogo` (Itália), o `campeonato` (Rússia) e o `calendario` e `ano` (EUA) e o `inicio` e `fim` (China).
 
 ## Turquia
 
@@ -39,7 +39,7 @@ O site da liga turca recusou o acesso do robô. Só volte a incluí-la com autor
 
 ## Todo ano, depois do Mundial de Clubes
 
-Em `config.json`, acrescente a nova edição em `mundial_de_clubes` e apague a mais antiga, para manter sempre as três últimas. Use a sigla da liga (BR, IT, TR, RU, US) ou `null` para países fora do ranking.
+Em `config.json`, acrescente a nova edição em `mundial_de_clubes` e apague a mais antiga, para manter sempre as três últimas. Use a sigla da liga (BR, IT, TR, RU, US, CN) ou `null` para países fora do ranking.
 
 ## Cuidados
 

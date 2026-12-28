@@ -3,12 +3,12 @@
 import csv, json, sys, traceback
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
-from . import brasil, italia, turquia, russia, eua
+from . import brasil, italia, turquia, russia, eua, china
 from .comum import RAIZ, CONFIG, chave
 from .posicoes import deduzir
 from .ranking import calcular
 
-LEITORES = {"BR": brasil, "IT": italia, "TR": turquia, "RU": russia, "US": eua}
+LEITORES = {"BR": brasil, "IT": italia, "TR": turquia, "RU": russia, "US": eua, "CN": china}
 DADOS = RAIZ / "dados"
 
 
@@ -38,8 +38,8 @@ def coletar(liga):
             print(f"  {liga} {jogo['data']} {jogo['times'][0]['time']} x {jogo['times'][1]['time']}", flush=True)
             if novos % 10 == 0:
                 gravar(f"{liga}.json", jogos)
-        if liga in ("TR", "US"):
-            pub = turquia.posicoes() if liga == "TR" else eua.posicoes(jogos)
+        if liga in ("TR", "US", "CN"):
+            pub = eua.posicoes(jogos) if liga == "US" else LEITORES[liga].posicoes()
             pos, nomes = pub if isinstance(pub, tuple) else (pub, {})
             antigo = ler(f"{liga}_elenco.json", {"pos": {}, "nomes": {}})
             gravar(f"{liga}_elenco.json", {"pos": {**antigo["pos"], **pos}, "nomes": {**antigo["nomes"], **nomes}})

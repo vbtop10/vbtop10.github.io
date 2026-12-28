@@ -26,6 +26,13 @@
       "fonte": "https://www.lovb.com",
       "calendario": "/schedule/2026-27",
       "ano": "2027"
+    },
+    "CN": {
+      "nome": "Superliga chinesa",
+      "pais": "China",
+      "fonte": "https://league.volleyballchina.com/2026-2027/AllSchedule",
+      "inicio": "2026-11-01",
+      "fim": "2027-04-30"
     }
   },
   "pausa_segundos": 1.5,
@@ -50,7 +57,7 @@
       "ano": 2024,
       "podio": [
         {"lugar": 1, "clube": "Conegliano", "liga": "IT"},
-        {"lugar": 2, "clube": "Tianjin (China)", "liga": null},
+        {"lugar": 2, "clube": "Tianjin", "liga": "CN"},
         {"lugar": 3, "clube": "Milano", "liga": "IT"}
       ]
     }

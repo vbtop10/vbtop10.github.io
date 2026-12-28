@@ -37,14 +37,14 @@ def _permitido(url):
     return _robots[p.netloc].can_fetch(AGENTE, url)
 
 
-def baixar(url, binario=False, codificacao=None):
+def baixar(url, binario=False, codificacao=None, dados=None):
     if not _permitido(url):
         raise Bloqueado(f"robots.txt não permite: {url}")
     erro = None
     for tentativa in range(3):
         time.sleep(CONFIG["pausa_segundos"] * (1 + 3 * tentativa))
         try:
-            r = _s.get(url, timeout=45)
+            r = _s.get(url, timeout=45) if dados is None else _s.post(url, json=dados, timeout=45)
         except requests.RequestException as e:
             erro = e
             continue
