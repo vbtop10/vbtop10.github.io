@@ -5,17 +5,15 @@ from math import floor
 from statistics import pstdev
 from .comum import CAMPOS, CONFIG
 
-# indicador: (numerador, denominador, maior é melhor)
+# indicador: (numerador, denominador). Em todos, quanto maior, melhor.
 METRICAS = {
-    "ef_at": (lambda s: s["at_pts"] - s["at_err"] - s["at_blo"], "at_tot", True),
-    "ap_at": (lambda s: s["at_pts"], "at_tot", True),
-    "rc_pos": (lambda s: s["rc_pos"], "rc_tot", True),
-    "rc_perf": (lambda s: s["rc_perf"], "rc_tot", True),
-    "rc_err": (lambda s: s["rc_err"], "rc_tot", False),
-    "bloqueio": (lambda s: s["bk"], "sets", True),
-    "saque": (lambda s: s["sq_pts"] - s["sq_err"], "sq_tot", True),
-    "ef_time": (lambda s: s["ti_sal"], "ti_tot", True),
+    "ef_at": (lambda s: s["at_pts"] - s["at_err"] - s["at_blo"], "at_tot"),
+    "ef_rc": (lambda s: s["rc_pos"] - s["rc_err"], "rc_tot"),
+    "bloqueio": (lambda s: s["bk"], "sets"),
+    "saque": (lambda s: s["sq_pts"] - s["sq_err"], "sq_tot"),
+    "ef_time": (lambda s: s["ti_sal"], "ti_tot"),
 }
+ATACANTES = "POC"                # o ranking "Todas" junta só estas posições
 SOMAVEIS = CAMPOS + ["sets", "ti_sal", "ti_tot"]
 MINIMO_DE_JOGADORAS = 4
 
@@ -39,35 +37,41 @@ def arred(x, casas):
 
 
 def valor(m, s):
-    num, den, _ = METRICAS[m]
-    if not s[den] or (m == "rc_perf" and s["rc_perf"] is None):
-        return None
-    return arred(num(s) / s[den], 2 if m == "bloqueio" else 3)      # 0,403 = 40,3%
+    num, den = METRICAS[m]
+    return arred(num(s) / s[den], 2 if m == "bloqueio" else 3) if s[den] else None      # 0,403 = 40,3%
 
 
-def notas_do_grupo(blocos, pesos):
+def diferenca(m, s, media):
+    v = valor(m, s)
+    return 0 if v is None else v - media
+
+
+def medir(todas, blocos, pesos):
+    """Régua de cada indicador: [média da liga, diferença típica entre as jogadoras]."""
+    regua = {}
+    if len(blocos) < MINIMO_DE_JOGADORAS:
+        return regua
+    for m in pesos:
+        media = valor(m, todas)
+        if media is None:
+            continue
+        tipica = arred((sum(diferenca(m, s, media) ** 2 for s in blocos) / len(blocos)) ** .5, 4)
+        if tipica:
+            regua[m] = [media, tipica]
+    return regua
+
+
+def notas_do_grupo(blocos, pesos, regua):
     """A conta do site, igual à explicada na página.
 
-    1. Em cada indicador, a melhor da posição na liga vale 100 e a pior vale 0; as outras
-       ficam no meio, na proporção.
-    2. A nota é a média desses pontos com os pesos da posição.
-    Devolve ({id: nota}, {indicador: [pior, melhor]}, {id: {indicador: valor}})."""
-    if len(blocos) < MINIMO_DE_JOGADORAS:
-        return {}, {}, {}
-    vals = {i: {m: valor(m, s) for m in pesos} for i, s in blocos.items()}
-    regua = {}
-    for m in pesos:
-        v = [x[m] for x in vals.values() if x[m] is not None]
-        if v and max(v) > min(v):
-            regua[m] = [min(v), max(v)] if METRICAS[m][2] else [max(v), min(v)]
-    notas = {}
-    for i, x in vals.items():
-        usa = [m for m in regua if x[m] is not None]
-        if usa:
-            total = sum(pesos[m] for m in usa)
-            pts = {m: arred(100 * (x[m] - regua[m][0]) / (regua[m][1] - regua[m][0]), 1) for m in usa}
-            notas[i] = arred(sum(arred(pts[m] * arred(100 * pesos[m] / total, 1) / 100, 2) for m in usa), 1)
-    return notas, regua, vals
+    pontos = 50 + 20 x (valor - média da liga) / diferença típica
+    nota   = média dos pontos com os pesos da posição. 50 é a média da liga."""
+    total, notas = sum(pesos[m] for m in regua), {}
+    for i, s in blocos.items():
+        if regua:
+            notas[i] = arred(sum(arred(arred(50 + 20 * diferenca(m, s, md) / tp, 1)
+                                       * arred(100 * pesos[m] / total, 1) / 100, 2) for m, (md, tp) in regua.items()), 1)
+    return notas, {i: {m: valor(m, s) for m in pesos} for i, s in blocos.items()}
 
 
 def bonus(cfg):
@@ -104,10 +108,13 @@ def periodo(aps, ate, cfg):
         # temporada: cumprir o mínimo em pelo menos 4 semanas e em metade das semanas em que o time jogou
         blocos = {k: somar(l) for k, l in por_j.items()
                   if cumpridas[k] >= cfg.get("minimo_de_semanas", 1) and 2 * cumpridas[k] >= len(sem_time[liga, l[-1]["time"]])}
-        for destino, bl, rot in [(temporada, blocos, "temporada"),
-                                 *((semana[sem], b, sem) for sem, b in semanas_ok.items())]:
-            notas, regua, vals = notas_do_grupo(bl, pesos)
-            reguas[rot, liga, pos] = regua
+        todas = somar(lista)
+        # temporada: compara com as que se classificaram. semana: com todas as semanas já cumpridas na liga
+        rg_t = medir(todas, list(blocos.values()), pesos)
+        rg_s = medir(todas, [s for b in semanas_ok.values() for s in b.values()], pesos)
+        reguas["temporada", liga, pos], reguas["semana", liga, pos] = rg_t, rg_s
+        for destino, bl, rg in [(temporada, blocos, rg_t), *((semana[sem], b, rg_s) for sem, b in semanas_ok.items())]:
+            notas, vals = notas_do_grupo(bl, pesos, rg)
             for k, n in notas.items():
                 destino[k] = {"liga": n, "geral": n + bon[liga], "pos": pos, "lg": liga, "soma": bl[k], "val": vals[k]}
     return temporada, semana, reguas
@@ -125,7 +132,7 @@ def calcular(aps, ate, cfg=CONFIG):
     def tabela(notas, escopo, pos):
         col = "geral" if escopo == "geral" else "liga"
         c = [(round(n[col], 1), k) for k, n in notas.items()
-             if escopo in ("geral", n["lg"]) and pos in ("T", n["pos"])]
+             if escopo in ("geral", n["lg"]) and (n["pos"] in ATACANTES if pos == "T" else pos == n["pos"])]
         return sorted(c, key=lambda x: (-x[0], x[1]))
 
     listas = {"temporada": {}, "semana": {}}
@@ -152,9 +159,7 @@ def calcular(aps, ate, cfg=CONFIG):
                      "jogos": [[a["data"], a["adv"], a["url"], *[a[c] for c in SOMAVEIS]] for a in l]}
     rg = {"temporada": {}, "semana": {}}
     for (rot, liga, pos), r in reguas.items():
-        nome = "temporada" if rot == "temporada" else "semana" if rot == fim else None
-        if nome:
-            rg[nome].setdefault(liga, {})[pos] = {m: [round(x, 8) for x in v] for m, v in r.items()}
+        rg[rot].setdefault(liga, {})[pos] = r
     # planilha com todas as que cumpriram o mínimo, para quem quiser refazer a conta
     planilha = []
     for nome, notas in (("temporada", temp), ("semana", semanas.get(fim, {}))):

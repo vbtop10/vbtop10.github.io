@@ -71,10 +71,10 @@
     "V": {"ti_tot": 40}
   },
   "pesos": {
-    "P": {"ef_at": 30, "ap_at": 10, "rc_pos": 15, "rc_perf": 10, "rc_err": 10, "bloqueio": 10, "saque": 15},
-    "O": {"ef_at": 45, "ap_at": 20, "bloqueio": 15, "saque": 20},
-    "C": {"ef_at": 35, "ap_at": 10, "bloqueio": 40, "saque": 15},
-    "L": {"rc_pos": 45, "rc_perf": 30, "rc_err": 25},
+    "P": {"ef_at": 40, "ef_rc": 35, "bloqueio": 10, "saque": 15},
+    "O": {"ef_at": 65, "bloqueio": 15, "saque": 20},
+    "C": {"ef_at": 45, "bloqueio": 40, "saque": 15},
+    "L": {"ef_rc": 100},
     "V": {"ef_time": 60, "bloqueio": 15, "saque": 25}
   }
 }
