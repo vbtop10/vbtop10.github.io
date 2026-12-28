@@ -1,0 +1,14 @@
+reagan-rutherford|San Francisco|4|20|18|2|1|40|0|0|0|1|1|20|1|4|3
+anne-buijs|San Francisco|4|18|14|0|3|36|13|1|19|1|1|12|3|6|1
+kelsey-cook|Nebraska|4|17|13|3|1|37|18|0|30|1|1|13|3|19|1
+jordan-larson|San Francisco|4|9|8|1|1|28|13|1|26|0|2|15|1|9|1
+kari-geissberger|Nebraska|4|9|9|3|3|28|0|0|2|0|2|11|0|5|1
+halimatou-bah|Nebraska|2|9|8|2|1|18|6|2|10|0|1|5|1|1|0
+rebekah-allick|San Francisco|4|7|5|1|2|12|0|0|0|0|1|10|2|10|1
+sachi-minowa|Nebraska|4|7|5|1|1|15|2|1|3|0|0|10|2|1|1
+julia-haggerty|Nebraska|4|6|3|0|2|12|1|0|1|0|2|8|3|0|0
+ana-carolina-da-silva|San Francisco|2|4|0|0|1|4|0|0|0|1|2|7|3|0|0
+ella-foti|San Francisco|4|3|1|1|0|2|0|0|0|2|2|16|0|8|33
+chompoo-guepard|Nebraska|4|2|1|1|0|3|0|0|0|1|0|16|0|8|37
+lexi-rodriguez|San Francisco|4|0|0|0|0|0|15|0|20|0|0|0|0|22|5
+mengjie-wang|Nebraska|4|0|0|0|0|0|22|1|30|0|0|0|0|13|2

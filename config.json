@@ -1,0 +1,77 @@
+{
+  "nome_site": "Top 10 Vôlei Feminino",
+  "temporada": "2026/27",
+  "ligas": {
+    "BR": {
+      "nome": "Superliga",
+      "pais": "Brasil",
+      "fonte": "https://cbv.com.br/volei-de-quadra/superliga-a-feminina/sumulas"
+    },
+    "IT": {
+      "nome": "Serie A1",
+      "pais": "Itália",
+      "fonte": "https://ww5.legavolleyfemminile.it",
+      "primeiro_jogo": 747982,
+      "total_jogos": 182
+    },
+    "TR": {
+      "nome": "Sultanlar Ligi",
+      "pais": "Turquia",
+      "fonte": "https://sultanlar.volleystation.com/en/"
+    },
+    "RU": {
+      "nome": "Superliga russa",
+      "pais": "Rússia",
+      "fonte": "https://volley.ru",
+      "campeonato": "01KWET28MC2ZEE11MC1RD41T97"
+    },
+    "US": {
+      "nome": "LOVB Pro",
+      "pais": "EUA",
+      "fonte": "https://www.lovb.com",
+      "calendario": "/schedule/2026-27",
+      "ano": "2027"
+    }
+  },
+  "pausa_segundos": 1.5,
+  "mundial_de_clubes": [
+    {
+      "ano": 2026,
+      "podio": [
+        {"lugar": 1, "clube": "VakıfBank", "liga": "TR"},
+        {"lugar": 2, "clube": "Eczacıbaşı", "liga": "TR"},
+        {"lugar": 3, "clube": "Osasco", "liga": "BR"}
+      ]
+    },
+    {
+      "ano": 2025,
+      "podio": [
+        {"lugar": 1, "clube": "Scandicci", "liga": "IT"},
+        {"lugar": 2, "clube": "Conegliano", "liga": "IT"},
+        {"lugar": 3, "clube": "Osasco", "liga": "BR"}
+      ]
+    },
+    {
+      "ano": 2024,
+      "podio": [
+        {"lugar": 1, "clube": "Conegliano", "liga": "IT"},
+        {"lugar": 2, "clube": "Tianjin (China)", "liga": null},
+        {"lugar": 3, "clube": "Milano", "liga": "IT"}
+      ]
+    }
+  ],
+  "minimo_semanal": {
+    "P": {"at_tot": 15, "rc_tot": 10},
+    "O": {"at_tot": 15},
+    "C": {"at_tot": 6},
+    "L": {"rc_tot": 12},
+    "V": {"ti_tot": 40}
+  },
+  "pesos": {
+    "P": {"ef_at": 30, "ap_at": 10, "rc_pos": 15, "rc_perf": 10, "rc_err": 10, "bloqueio": 10, "saque": 15},
+    "O": {"ef_at": 45, "ap_at": 20, "bloqueio": 15, "saque": 20},
+    "C": {"ef_at": 35, "ap_at": 10, "bloqueio": 40, "saque": 15},
+    "L": {"rc_pos": 45, "rc_perf": 30, "rc_err": 25},
+    "V": {"ef_time": 60, "bloqueio": 15, "saque": 25}
+  }
+}
