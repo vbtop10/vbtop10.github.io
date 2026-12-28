@@ -1,7 +1,7 @@
 """EUA: lovb.com (os números vêm em JSON dentro da página)"""
 import json, re
 from bs4 import BeautifulSoup
-from .comum import baixar, tentar, aparicao, hoje, CONFIG
+from .comum import baixar, tentar, limpo, aparicao, hoje, CONFIG
 
 BASE = "https://www.lovb.com"
 POS = {"Outside Hitter": "P", "Opposite": "O", "Opposite Hitter": "O", "Middle Blocker": "C", "Libero": "L", "Setter": "V"}
@@ -59,31 +59,24 @@ def coletar(feitos):
 
 
 def ler_elenco(html):
-    """A página de uma atleta traz nome e posição das colegas de time."""
+    """Página de elenco de um time: {atleta: (nome, posição)}"""
     achados = {}
-    for m in re.finditer(r'"slug":"([\w-]+)","firstName":"[^"]*","fullName":"([^"]*)"[^{}]*?"position":"([^"]*)"',
-                         texto_embutido(html)):
-        achados[m[1]] = (" ".join(m[2].split()), POS.get(m[3]))
+    for tr in BeautifulSoup(html, "lxml").find_all("tr"):
+        link, cel = tr.select_one('a[href*="/athletes/"]'), tr.find_all("td")
+        if link and len(cel) > 1:
+            nome = re.sub(r"^\d+\s*|\s*Founding Athlete$", "", limpo(cel[0].get_text(" ")))
+            achados[link["href"].rstrip("/").split("/")[-1]] = (nome, POS.get(limpo(cel[1].get_text(" "))))
     return achados
 
 
 def posicoes(jogos=()):
-    """Abre duas atletas por time, o que basta para cobrir o elenco inteiro."""
+    """Uma página de elenco por time."""
     out, nomes = {}, {}
     sopa = BeautifulSoup(baixar(BASE + CONFIG["ligas"]["US"]["calendario"]), "lxml")
-    equipes = {}
-    for j in jogos:
-        for t in j["times"]:
-            equipes.setdefault(t["time"], []).extend(x["id"] for x in t["jogadoras"])
-    links = {re.search(r"/teams/([\w-]+)", a["href"]).group(1) for a in sopa.select('a[href*="/teams/"]')}
-    for time, ids in equipes.items():
-        chave_time = time.lower().replace(" ", "-")
-        pag = next((l for l in links if chave_time in l), None)
-        for slug in list(dict.fromkeys(ids))[:2]:
-            if not pag:
-                break
-            for s, (nome, pos) in ler_elenco(baixar(f"{BASE}/teams/{pag}/athletes/{slug}")).items():
-                nomes[s] = nome
-                if pos:
-                    out[s] = pos
+    times = {m.group(1) for a in sopa.select('a[href*="/teams/"]') if (m := re.search(r"/teams/([\w-]+)", a["href"]))}
+    for time in sorted(times):
+        for s, (nome, pos) in (tentar(time, lambda: ler_elenco(baixar(f"{BASE}/teams/{time}/roster"))) or {}).items():
+            nomes[s] = nome
+            if pos:
+                out[s] = pos
     return out, nomes

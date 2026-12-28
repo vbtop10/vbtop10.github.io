@@ -73,6 +73,12 @@ class Leitores(unittest.TestCase):
         p = pos_de(j["grupos"])
         self.assertEqual([p[n] for n in ("Irina Kapustina", "Polina Matveeva", "Irina Koroleva", "Mariya Bibina" if "Mariya Bibina" in p else "Maria Bibina")], ["P", "V", "C", "L"])
 
+    def test_eua_elenco(self):
+        linha = "<tr><td><a href='/teams/x/athletes/{}'><div>{}</div><div>{}</div></a></td><td>{}</td><td>6-2</td></tr>"
+        e = eua.ler_elenco("<table>" + linha.format("khat-bell", 1, "Khat Bell", "Opposite Hitter")
+                           + linha.format("jordan-larson", 10, "Jordan Larson</div><div>Founding Athlete", "Outside Hitter") + "</table>")
+        self.assertEqual(e, {"khat-bell": ("Khat Bell", "O"), "jordan-larson": ("Jordan Larson", "P")})
+
     def test_eua(self):
         ts = eua.ler_jogo(amostras.eua())
         neb = next(t for t in ts if t["time"] == "Nebraska")["jogadoras"]
